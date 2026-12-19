@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RootNamespace>MadnessItemHelper</RootNamespace>
+    <AssemblyName>MadnessMentor</AssemblyName>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Version>2.1.0</Version>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <Product>Madness Mentor by Williams</Product>
+    <Company>Williams</Company>
+    <Description>Coach AI + item helper for Dota 2 Midway of Madness</Description>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+    <PackageReference Include="ValveResourceFormat" Version="20.1.7467" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../ui/**/*" LogicalName="ui/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="app.ico" LogicalName="app.ico" />
+    <EmbeddedResource Include="icons.json" LogicalName="icons.json" />
+    <EmbeddedResource Include="defaults/aturan_coach.txt" LogicalName="aturan_coach.txt" />
+    <EmbeddedResource Include="defaults/data_hero_statistik.txt" LogicalName="data_hero_statistik.txt" />
+    <EmbeddedResource Include="defaults/data_mode_game.txt" LogicalName="data_mode_game.txt" />
+  </ItemGroup>
+</Project>

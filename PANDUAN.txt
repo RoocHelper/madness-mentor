@@ -1,0 +1,20 @@
+MADNESS MENTOR by Williams — panduan singkat
+============================================
+
+1. Jalankan MadnessMentor.exe (tanpa install). Simpan folder ini di tempat yang bisa ditulis,
+   misalnya Documents atau D:\Games, jangan di Program Files.
+   Kalau SmartScreen muncul: More info -> Run anyway.
+2. Menu "GSI & Pengaturan" -> Pasang GSI, lalu restart Dota 2.
+3. Dota 2: Settings -> Video -> Display Mode = Borderless Window (supaya overlay tampil).
+4. Tidak punya langganan Claude? Pakai menu "Panduan" (offline, tanpa AI).
+   Punya langganan Claude? Pasang Claude Code, lalu menu "Coach AI" -> Login Claude.
+5. Menu "Coach AI" -> Perbarui statistik (sekali, ulangi kapan saja untuk data terbaru).
+
+Hotkey: F8 analisis layar, Ctrl+F8 kalibrasi area screenshot, F7 tampil/sembunyi overlay,
+F6 klik tembus.
+
+Bahasa: klik bendera di menu kiri (Indonesia / English).
+Update: aplikasi mengecek versi baru saat dibuka; klik "Update sekarang" di menu Coach AI.
+
+Data kamu ada di folder "Mentor Data" (catatan, aturan_tambahan.txt, riwayat, pengaturan).
+Update tidak pernah menimpa catatan dan aturan_tambahan.txt.

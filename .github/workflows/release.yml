@@ -1,0 +1,53 @@
+name: Release
+
+# Push a tag like v2.1.0 → builds the portable exe and publishes a GitHub Release.
+# The app's updater downloads MadnessMentor.exe and checks it against MadnessMentor.exe.sha256.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Version from tag
+        id: v
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ "$TAG" != v* ]]; then TAG="v$(grep -oP '(?<=<Version>)[^<]+' src/MadnessMentor.csproj)"; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Build portable exe
+        run: dotnet publish src/MadnessMentor.csproj -c Release -o out -p:Version=${{ steps.v.outputs.version }}
+
+      - name: Checksum and portable zip
+        run: |
+          cd out
+          sha256sum MadnessMentor.exe > MadnessMentor.exe.sha256
+          cat MadnessMentor.exe.sha256
+          mkdir -p "Madness Mentor"
+          cp MadnessMentor.exe "Madness Mentor/"
+          cp ../PANDUAN.txt "Madness Mentor/PANDUAN.txt"
+          cp ../GUIDE.txt "Madness Mentor/GUIDE.txt"
+          zip -r MadnessMentor-portable.zip "Madness Mentor"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES="notes/${{ steps.v.outputs.tag }}.md"
+          if [ -f "$NOTES" ]; then ARGS=(--notes-file "$NOTES"); else ARGS=(--generate-notes); fi
+          gh release create "${{ steps.v.outputs.tag }}" out/MadnessMentor.exe out/MadnessMentor.exe.sha256 out/MadnessMentor-portable.zip \
+            --title "Madness Mentor ${{ steps.v.outputs.tag }}" "${ARGS[@]}" || \
+          gh release upload "${{ steps.v.outputs.tag }}" out/MadnessMentor.exe out/MadnessMentor.exe.sha256 out/MadnessMentor-portable.zip --clobber

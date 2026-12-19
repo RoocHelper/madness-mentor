@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Madness Mentor • Kalibrasi</title>
+<link rel="stylesheet" href="app.css">
+<style>
+html,body{height:100%;overflow:hidden;background:#000}
+:root{--acc:#D9A441;--acc2:#E8B85A;--accink:#24190A;--panel2:#2A2232;--line2:#6B5D48;--hl:#A8977A;--hover:#3B3244;--text:#ECE3D2;--sub:#DCCFB6}
+.bar .btn{white-space:nowrap}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;cursor:crosshair}
+.bar{position:fixed;left:50%;top:10px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;padding:8px 10px;background:rgba(36,30,43,.96);border:1px solid #8a7a5f;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.5);z-index:2}
+.mode{white-space:nowrap;padding:7px 12px;border-radius:9px;border:2px solid transparent;background:var(--panel2);color:var(--sub);font-weight:600;font-size:13px}
+.mode.on{color:#111}
+.mode[data-m=area].on{background:#F0B232}.mode[data-m=shop].on{background:#3BA55D;color:#fff}.mode[data-m=souvenir].on{background:#B57BEE}
+.mode[data-m=area]{border-color:#F0B232}.mode[data-m=shop]{border-color:#3BA55D}.mode[data-m=souvenir]{border-color:#B57BEE}
+.help{position:fixed;left:50%;top:66px;transform:translateX(-50%);max-width:760px;padding:8px 14px;background:rgba(30,31,34,.9);border-radius:10px;color:var(--text);font-size:13px;text-align:center;z-index:2}
+.sp{width:10px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="bar">
+  <button class="mode on" data-m="area">Area screenshot</button>
+  <span class="sp"></span>
+  <button class="btn sm" id="bUndo" title="Klik kanan juga bisa">Hapus terakhir</button>
+  <button class="btn sm pri" id="bSave">Simpan (Enter)</button>
+  <button class="btn sm" id="bCancel">Batal (Esc)</button>
+</div>
+<div class="help" id="help"></div>
+<script src="i18n.js"></script>
+<script src="coach-bridge.js"></script>
+<script>
+(function () {
+  const { call } = window.MM;
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  const COLORS = { area: '#F0B232', shop: '#3BA55D', souvenir: '#B57BEE' };
+  const HELP = {
+    area: 'Tarik kotak di bagian yang mau dikirim ke AI: panel shop (dari "UP NEXT" sampai LIVES) dan HUD bawah (gold, Re-roll, stat, inventory, souvenir). Boleh beberapa kotak.',
+    shop: 'Tarik SATU kotak kecil di bagian shop yang selalu sama setiap shop terbuka, mis. huruf "SHOP" di kiri atau tulisan "AUGMENTS". Jangan di nama item atau angka yang berubah.',
+    souvenir: 'Hanya bisa saat panel pilihan souvenir sedang tampil. Tarik SATU kotak kecil di bagian yang selalu sama di panel itu (bingkai atau ornamen), bukan di teks pilihan.',
+  };
+  let img = new Image(), mode = 'area', boxes = [], drag = null;
+  const help = document.getElementById('help');
+
+  function setMode(m) {
+    mode = m;
+    document.querySelectorAll('.mode').forEach((b) => b.classList.toggle('on', b.dataset.m === m));
+    help.textContent = HELP[m];
+  }
+  document.querySelectorAll('.mode').forEach((b) => (b.onclick = () => setMode(b.dataset.m)));
+
+  function fit() { cv.width = window.innerWidth; cv.height = window.innerHeight; draw(); }
+  function draw() {
+    const W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    if (img.complete && img.naturalWidth) ctx.drawImage(img, 0, 0, W, H);
+    ctx.fillStyle = 'rgba(0,0,0,.55)';
+    ctx.fillRect(0, 0, W, H);
+    const all = boxes.concat(drag ? [drag] : []);
+    all.forEach((b, i) => {
+      const x = b.x * W, y = b.y * H, w = b.w * W, h = b.h * H;
+      if (img.naturalWidth) ctx.drawImage(img, b.x * img.naturalWidth, b.y * img.naturalHeight, b.w * img.naturalWidth, b.h * img.naturalHeight, x, y, w, h);
+      ctx.strokeStyle = COLORS[b.m]; ctx.lineWidth = 3; ctx.setLineDash(b === drag ? [6, 4] : []);
+      ctx.strokeRect(x, y, w, h);
+      if (b !== drag) {
+        const label = b.m === 'area' ? String(boxes.filter((o) => o.m === 'area').indexOf(b) + 1) : (b.m === 'shop' ? 'SHOP' : 'SOUVENIR');
+        ctx.setLineDash([]); ctx.font = 'bold 13px Segoe UI';
+        const tw = ctx.measureText(label).width + 12;
+        ctx.fillStyle = COLORS[b.m]; ctx.fillRect(x, y, tw, 22);
+        ctx.fillStyle = b.m === 'shop' ? '#fff' : '#111'; ctx.fillText(label, x + 6, y + 16);
+      }
+    });
+  }
+  window.addEventListener('resize', fit);
+
+  cv.addEventListener('pointerdown', (e) => {
+    if (e.button === 2) { undo(); return; }
+    cv.setPointerCapture(e.pointerId);
+    drag = { m: mode, x0: e.clientX / cv.width, y0: e.clientY / cv.height, x: 0, y: 0, w: 0, h: 0 };
+  });
+  cv.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const x1 = e.clientX / cv.width, y1 = e.clientY / cv.height;
+    drag.x = Math.min(drag.x0, x1); drag.y = Math.min(drag.y0, y1);
+    drag.w = Math.abs(x1 - drag.x0); drag.h = Math.abs(y1 - drag.y0);
+    draw();
+  });
+  cv.addEventListener('pointerup', () => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    if (d.w * cv.width >= 12 && d.h * cv.height >= 12) {
+      if (d.m !== 'area') boxes = boxes.filter((b) => b.m !== d.m); // penanda hanya satu per jenis
+      boxes.push({ m: d.m, x: d.x, y: d.y, w: d.w, h: d.h });
+    }
+    draw();
+  });
+  cv.addEventListener('contextmenu', (e) => e.preventDefault());
+  function undo() { boxes.pop(); draw(); }
+  const r4 = (v) => Math.round(v * 10000) / 10000;
+  function save() {
+    const pick = (m) => boxes.filter((b) => b.m === m).map((b) => [r4(b.x), r4(b.y), r4(b.w), r4(b.h)]);
+    call('calib_save', pick('area'));
+  }
+  document.getElementById('bUndo').onclick = undo;
+  document.getElementById('bSave').onclick = save;
+  document.getElementById('bCancel').onclick = () => call('calib_cancel');
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') save();
+    else if (e.key === 'Escape') call('calib_cancel');
+
+  });
+
+  setMode('area'); fit();
+  call('calib_image').then((d) => { if (d) { img.onload = draw; img.src = d; } });
+  window.focus();
+})();
+</script>
+</body>
+</html>

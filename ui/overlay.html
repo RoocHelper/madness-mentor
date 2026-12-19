@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Madness Mentor – Overlay</title>
+<link rel="stylesheet" href="app.css">
+<style>
+html,body{font-size:13px;height:100%;overflow:hidden}
+html{background-color:var(--bg);background-image:var(--bgimg)}
+body{display:flex;background:none}
+#panel{flex:1;min-width:0;display:flex;flex-direction:column}
+body.side-right #panel{padding-left:12px}
+body.side-left #panel{padding-right:12px}
+#hdr{padding:8px 10px 0}
+#sbox{padding:6px 10px;display:flex;gap:6px;align-items:center}
+#q{flex:1;min-width:0;padding:6px 10px;border-radius:10px;font-size:13px}
+#qx{width:26px;height:26px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);color:var(--sub);cursor:pointer;padding:0}
+#root{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 10px 10px}
+#c{display:flex;flex-direction:column;gap:6px}
+.p{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.hdr{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:move;user-select:none;padding:6px 8px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.ttl{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{display:flex;gap:4px}
+.tools button{width:26px;height:24px;border-radius:7px;border:1px solid var(--line2);background:var(--panel2);color:var(--sub);font-size:12px;padding:0;cursor:pointer}
+.tools button:hover{color:var(--text);border-color:var(--hl)}
+.langtog{display:inline-flex;gap:4px;margin-left:2px}.tools .langtog button{opacity:.5;line-height:0}.tools .langtog button.on{opacity:1;border-color:var(--hl)}
+.sec{display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none;font-size:11px;letter-spacing:.08em;color:var(--muted);background:none;border:0;padding:0;width:100%;text-align:left}
+.sec:hover{color:var(--text)}
+.row1{display:flex;gap:8px;align-items:center;width:100%;background:none;border:0;padding:3px 2px;border-radius:8px;text-align:left;cursor:pointer;color:inherit}
+.row1:hover{background:var(--hover)}
+.row1 .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row1.na .nm{color:var(--muted)}
+.rowx{display:flex;gap:4px;align-items:center}
+.rowx .row1{flex:1;min-width:0}
+.star{width:26px;height:26px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);color:var(--dim);cursor:pointer;padding:0;flex:none}
+.star.on{color:var(--accink);border-color:var(--acc);background:var(--acc)}
+.lvl2{margin-left:14px;padding-left:8px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.tree{margin:2px 0 6px 14px;padding:6px 8px;border-radius:10px;background:var(--well);display:flex;flex-direction:column;gap:3px}
+.tl{display:flex;gap:6px;align-items:center;font-size:12px}
+.tl .nm{flex:1;min-width:0}
+.ok{color:var(--teal)}
+.wn{color:var(--warn)}
+.wnote{margin:0 0 4px 14px;padding:5px 8px;border-radius:8px;background:var(--warnbg);border:1px solid var(--warnline);color:var(--warntext);font-size:12px}
+.chev{color:var(--dim);width:12px;display:inline-block}
+.parts{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.parts .ph.off{opacity:.35;filter:grayscale(1)}
+.grip{position:fixed;bottom:0;width:18px;height:18px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,var(--hl) 50%,var(--hl) 60%,transparent 60%,transparent 70%,var(--hl) 70%,var(--hl) 80%,transparent 80%)}
+body.side-left .grip,body.side-right .grip{right:0}
+/* edge tab, like the in-game side panels */
+#tab{position:fixed;top:50%;transform:translateY(-50%);width:12px;height:84px;border:1px solid var(--hl);background:linear-gradient(90deg,var(--panel2),var(--deep));color:var(--sub);font-size:15px;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+#tab:hover{color:var(--text);border-color:var(--acc)}
+#tab i{width:6px;height:6px;border-radius:50%;background:transparent;font-style:normal}
+#tab.unseen i{background:var(--gold);box-shadow:0 0 6px var(--gold)}
+#tab.busy i{background:var(--acc);animation:pl 1s infinite}
+@keyframes pl{50%{opacity:.25}}
+body.side-left #tab{right:0;border-radius:8px 0 0 8px;border-right:0}
+body.side-right #tab{left:0;border-radius:0 8px 8px 0;border-left:0}
+body.collapsed #panel,body.collapsed .grip{display:none}
+body.collapsed #tab{position:static;transform:none;width:100%;height:100%;border-radius:8px;font-size:22px;border:1px solid var(--hl)}
+/* tabs Coach | Item */
+.otabs{display:flex;gap:4px;padding:6px 0 0}
+.otabs button{flex:1;padding:5px 0;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.06em;cursor:pointer}
+.otabs button.on{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+html[data-theme=midway] .otabs button,html[data-theme=midway] .ttl{font-family:var(--serif)}
+body.tab-coach #sbox,body.tab-coach #root{display:none}
+body.tab-item #coach{display:none}
+#coach{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding:6px 10px 10px}
+.ctools{display:flex;gap:5px;align-items:center}
+.ctools button{height:26px;min-width:28px;padding:0 9px;border-radius:7px;border:1px solid var(--line2);background:var(--panel2);color:var(--sub);font-size:12px;cursor:pointer}
+.ctools button:hover{color:var(--text);border-color:var(--hl)}
+.ctools button.run{background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:700}
+.ctools button.run.stop,.cask button.send.stop{background:var(--warnbg);border-color:var(--warnline);color:var(--warntext)}
+.ctools button.model{font-weight:700}
+.ctools .sp{flex:1}
+#cstat{font-size:12px;color:var(--dim);min-height:16px}
+#cstat .busy{color:var(--acc);font-weight:600}
+#cans{flex:1;min-height:0;overflow-y:auto;padding:10px;border-radius:10px;background:var(--well);border:1px solid var(--line)}
+#cans:empty::before{content:"Tekan F8 saat shop atau pilihan souvenir terbuka, atau ketik pertanyaan di bawah.";color:var(--dim)}
+html[lang=en] #cans:empty::before{content:"Press F8 while the shop or a souvenir choice is open, or type a question below."}
+.cask{display:flex;gap:5px;align-items:center;padding-right:14px}
+.cask input{flex:1;min-width:0;padding:6px 10px;border-radius:9px;font-size:13px}
+.cask button{height:30px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);color:var(--sub);padding:0 10px;font-size:12px;cursor:pointer;flex:none}
+.cask button.on{border-color:var(--acc);color:var(--text);background:var(--accbg)}
+.cask button.send{background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:700}
+</style>
+</head>
+<body class="side-left tab-coach">
+<div id="panel">
+  <div id="hdr"></div>
+  <div id="coach">
+    <div class="ctools"><button class="run" id="cRun" title="Analisis layar sekarang (F8)">▶ Analisis</button><button class="model" id="cModel" title="Model: klik untuk ganti">S</button><span class="sp"></span><button id="cHide" title="Sembunyikan overlay (F7)">✕</button></div>
+    <div id="cstat"></div>
+    <div id="cans" class="ans"></div>
+    <div class="cask"><input type="text" id="cq" placeholder="Tanya… (Enter)" autocomplete="off"><button id="cshot" title="Sertakan screenshot area yang dikalibrasi">📷</button><button class="send" id="csend">Kirim</button></div>
+  </div>
+  <div id="sbox"><input id="q" type="text" placeholder="Cari semua item… (mis. mage slayer)" aria-label="Cari item" autocomplete="off"><button id="qx" aria-label="Hapus pencarian">×</button></div>
+  <div id="root"></div>
+</div>
+<div class="grip" id="grip" title="Tarik untuk mengubah ukuran"></div>
+<button id="tab" aria-label="Ciutkan / buka overlay" title="Ciutkan / buka overlay"><span id="chev">‹</span><i></i></button>
+<script src="i18n.js"></script>
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script src="coach-bridge.js"></script>
+<script>
+(function () {
+  const { ALL, kindOf, availFor, heroesFor, searchAll, usedInAll, applyTheme, esc, fmt, store, HERO, ITEMS, itemName, ph, pool, heroSouvenirs, progress, remaining, upgradesOf, gsiItems, ownedMap, ownedOrBuilt, gsiHero, host, send } = window.MC;
+  let gsi = null, gsiAt = 0, clickThrough = false, lastH = 0, lastHtml = '', lastHdr = '', side = 'left', collapsed = false;
+  // UI state of the overlay (remembered between sessions)
+  const ui = Object.assign({ zoom: 1, open: { target: true, inv: true, sv: false }, inv: null, up: null, tgt: null, hit: null, tab: 'coach' }, store.get('ovUi', {}));
+  const saveUi = () => store.set('ovUi', ui);
+  const qEl = document.getElementById('q');
+
+  function treeLines(node, depth, avail) {
+    // avail: copies still unused, so each owned copy is ticked once
+    let got = false;
+    if (depth > 0 && avail[node.id] > 0) { avail[node.id]--; got = true; }
+    const leaf = !node.children || !node.children.length;
+    const line = `<div class="tl" style="padding-left:${depth * 14}px">${got ? '<span class="ok">✓</span>' : '<span class="dim">·</span>'}${ph('itemsm' + (got || depth === 0 ? '' : ' off'), node.name, 'items/' + node.id)}<span class="nm" style="${depth ? '' : 'font-weight:600'}">${esc(node.name)}</span><span class="k">${leaf ? fmt(node.total || node.cost) : (node.scroll ? '+ resep ' + fmt(node.scroll) : '')}</span></div>`;
+    return line + (leaf || got ? '' : node.children.map((c) => treeLines(c, depth + 1, avail)).join(''));
+  }
+  const treeBox = (tree, have, gold) => {
+    const left = remaining(tree, have);
+    return `<div class="tree">${treeLines(tree, 0, Object.assign({}, have))}<div class="k">sisa <b style="color:var(--text)">${fmt(left)}</b> gold${gold != null && left > 0 ? (gold >= left ? ' · <span class="ok">gold cukup ✓</span>' : ' · kurang ' + fmt(left - gold)) : ''}</div></div>`;
+  };
+  const starBtn = (id, targets) => ITEMS[id] ? `<button class="star ${targets.includes(id) ? 'on' : ''}" data-act="star" data-arg="${id}" title="Target" aria-label="Target">${targets.includes(id) ? '★' : '☆'}</button>` : '';
+
+  function state() {
+    const live = gsi && Date.now() - gsiAt < 15000;
+    const gsiInv = live ? gsiItems(gsi) : {};
+    const manual = store.get('inv', []);
+    const have = ownedMap(gsiInv, store.get('have', {}), manual);
+    const heroG = live ? gsiHero(gsi) : null;
+    const hero = (store.get('autoHero', true) && heroG && HERO[heroG]) ? heroG : store.get('hero', 'gyrocopter');
+    const gold = live && gsi.player && gsi.player.gold != null ? gsi.player.gold : null;
+    return { live, gsiInv, manual, have, hero, gold, targets: store.get('targets', []).filter((id) => ITEMS[id]) };
+  }
+
+  function render() {
+    const st = state(); const { have, hero, gold, targets } = st;
+    // header (gold, hero) — separate from the search box so typing is never interrupted
+    const hdr = `<div class="hdr">
+      <div style="display:flex;gap:8px;align-items:center;min-width:0">${ph('thumb', hero, 'heroes/' + hero).replace('class="ph thumb"', 'class="ph thumb" style="width:48px;height:27px"')}<div class="ttl">${esc(HERO[hero] ? HERO[hero].name : hero)}</div></div>
+      <div style="display:flex;gap:8px;align-items:center"><span class="gold" style="font-size:17px;font-weight:700">${gold == null ? '—' : fmt(gold)}</span><span class="dot ${st.live ? 'ok' : ''}" title="${st.live ? 'GSI live' : 'GSI belum ada data'}"></span>
+        <span class="tools"><button data-act="zoom" data-arg="-1" title="Perkecil tulisan">A−</button><button data-act="zoom" data-arg="1" title="Perbesar tulisan">A+</button><button data-act="autosize" title="Tinggi otomatis">⟲</button>${window.MMLang ? MMLang.toggleHtml() : ''}</span></div>
+    </div><div class="otabs"><button data-act="otab" data-arg="coach" class="${ui.tab === 'coach' ? 'on' : ''}">COACH</button><button data-act="otab" data-arg="item" class="${ui.tab === 'item' ? 'on' : ''}">ITEM</button></div>${clickThrough ? '<div class="k" style="padding:4px 2px 0">Klik tembus ON — Ctrl+Alt+O untuk mematikan.</div>' : ''}`;
+    if (hdr !== lastHdr) { lastHdr = hdr; document.getElementById('hdr').innerHTML = hdr; }
+
+    const sec = (key, title) => `<button class="sec" data-act="sec" data-arg="${key}"><span>${ui.open[key] ? '▾' : '▸'} ${title}</span></button>`;
+
+    // search results: every item in the mode; a warning when this hero can't get it
+    const q = qEl.value.trim().toLowerCase();
+    let sHtml = '';
+    if (q) {
+      const heroName = HERO[hero] ? HERO[hero].name : 'hero ini';
+      const found = searchAll(q, hero); const hits = found.slice(0, 20);
+      sHtml = `<div class="p"><div class="sec" style="cursor:default">HASIL CARI "${esc(qEl.value.trim())}" (${found.length})</div>${hits.length ? hits.map((n) => {
+        const ok = availFor(n.id, hero); const o = ui.hit === n.id; const tree = ALL[n.id] || n;
+        const ups = usedInAll(n.id, hero, have);
+        const who = ok ? [] : heroesFor(n.id);
+        return `<div><div class="rowx"><button class="row1 ${ok ? '' : 'na'}" data-act="hit" data-arg="${n.id}"><span class="chev">${o ? '▾' : '▸'}</span>${ph('itemsm' + (ok ? '' : ' off'), n.name, 'items/' + n.id)}<span class="nm">${esc(n.name)}${have[n.id] ? ' <span class="ok">✓</span>' : ''}</span>${ok ? '' : `<span class="wn" title="Tidak muncul untuk ${esc(heroName)}">⚠</span>`}<span class="k">${fmt(tree.total || tree.cost)}</span></button>${starBtn(n.id, targets)}</div>
+          ${o ? (ok ? '' : `<div class="wnote">⚠ Tidak muncul untuk ${esc(heroName)}.${who.length ? ' Ada di: ' + who.slice(0, 4).map((h) => esc(h.name)).join(', ') + (who.length > 4 ? ' +' + (who.length - 4) : '') : ''}</div>`)
+            + (tree.children && tree.children.length ? treeBox(tree, have, gold) : `<div class="tree"><div class="k">Komponen dasar — dibeli langsung di toko (${fmt(n.total || n.cost)} gold).</div></div>`)
+            + (ups.length ? `<div class="parts" style="margin:0 0 6px 14px"><span class="k">bisa jadi:</span>${ups.slice(0, 8).map((u) => `<button class="row1" style="width:auto;padding:2px 6px 2px 2px" data-act="hitgo" data-arg="${u.target.id}" title="${u.ok ? '' : 'Tidak untuk ' + esc(heroName)}">${ph('itemsm' + (u.ok ? '' : ' off'), u.target.name, 'items/' + u.target.id)}<span class="k">${esc(u.target.name)}${u.ok ? '' : ' ⚠'}</span></button>`).join('')}</div>` : '') : ''}</div>`;
+      }).join('') + (found.length > hits.length ? `<div class="k">+${found.length - hits.length} lagi — ketik lebih spesifik.</div>` : '') : '<div class="k">Tidak ada item dengan nama itu di Midway.</div>'}</div>`;
+    }
+
+    // targets
+    const tps = targets.map((id) => progress(id, have)).filter(Boolean);
+    const tHtml = !ui.open.target ? (tps.length ? `<div class="parts">${tps.map((tp) => `<span title="${esc(tp.it.name)}">${ph('itemsm', tp.it.name, 'items/' + tp.it.id)}</span><span class="k" style="margin-right:6px">${tp.got}/${tp.total}</span>`).join('')}</div>` : '')
+      : (tps.length ? tps.map((tp) => `<div><div class="rowx"><button class="row1" data-act="tgt" data-arg="${tp.it.id}"><span class="chev">${ui.tgt === tp.it.id ? '▾' : '▸'}</span>${ph('itemsm', tp.it.name, 'items/' + tp.it.id)}<span class="nm"><b>${esc(tp.it.name)}</b></span><span class="${tp.got === tp.total ? 'ok' : 'k'}">${tp.got}/${tp.total} · ${fmt(tp.left)}</span></button>${starBtn(tp.it.id, targets)}</div>
+          ${ui.tgt === tp.it.id ? treeBox(tp.it.tree, have, gold) : `<div class="parts" style="margin-left:34px">${tp.parts.map((p) => `<span title="${esc(p.name)}">${ph('itemsm' + (ownedOrBuilt(p, have) ? '' : ' off'), p.name, 'items/' + p.id)}</span>`).join('')}</div>`}</div>`).join('')
+        : '<div class="k">Belum ada target — cari item di atas lalu tekan ☆.</div>');
+
+    // inventory → upgrades → recipe
+    const inv = [...new Set(st.manual.concat(Object.keys(st.gsiInv)))];
+    const invRows = inv.map((id) => ({ id, ups: upgradesOf(id, hero, have) })).filter((r) => r.ups.length);
+    const iHtml = !ui.open.inv ? '' : (invRows.length ? invRows.map((r) => {
+      const open = ui.inv === r.id;
+      return `<div><button class="row1" data-act="inv" data-arg="${r.id}"><span class="chev">${open ? '▾' : '▸'}</span>${ph('itemsm', itemName(r.id), 'items/' + r.id)}<span class="nm">${esc(itemName(r.id))}</span><span class="k">${r.ups.length} upgrade</span></button>
+        ${open ? `<div class="lvl2">${r.ups.map((u) => { const o = ui.up === u.target.id; return `<div class="rowx"><button class="row1" data-act="up" data-arg="${u.target.id}"><span class="chev">${o ? '▾' : '▸'}</span>${ph('itemsm', u.target.name, 'items/' + u.target.id)}<span class="nm">${esc(u.target.name)}</span><span class="k">${fmt(u.left)}${gold != null && gold >= u.left ? ' <span class="ok">✓</span>' : ''}</span></button>${starBtn(u.target.id, targets)}</div>${o ? treeBox(u.target.tree, have, gold) : ''}`; }).join('')}</div>` : ''}</div>`;
+    }).join('') : `<div class="k">${inv.length ? 'Item di inventory tidak dipakai di resep toko hero ini.' : 'Inventory kosong / belum terbaca.'}</div>`);
+
+    const html = `${sHtml}
+    <div class="p">${sec('target', 'TARGET ' + tps.length + '/6')}${tHtml}</div>
+    <div class="p">${sec('inv', 'INVENTORY → BISA JADI (' + invRows.length + ')')}${iHtml}</div>`;
+    if (html === lastHtml) return;
+    lastHtml = html;
+    const root = document.getElementById('root');
+    const top = root.scrollTop;
+    root.innerHTML = '<div id="c">' + html + '</div>';
+    root.scrollTop = top;
+    measure();
+  }
+  function measure() {
+    if (collapsed) return;
+    if (ui.tab === 'coach') { const h = 470; if (Math.abs(h - lastH) > 2) { lastH = h; send({ cmd: 'overlayHeight', h: Math.round(h * (window.devicePixelRatio || 1)) }); } return; }
+    // content height in CSS px; devicePixelRatio already includes DPI scaling and the overlay zoom
+    const h = Math.ceil(document.getElementById('hdr').getBoundingClientRect().height + document.getElementById('sbox').getBoundingClientRect().height + document.getElementById('c').getBoundingClientRect().height + 16);
+    if (Math.abs(h - lastH) > 2) { lastH = h; send({ cmd: 'overlayHeight', h: Math.round(h * (window.devicePixelRatio || 1)) }); }
+  }
+  function setSide(s) {
+    side = s === 'right' ? 'right' : 'left';
+    document.body.classList.toggle('side-left', side === 'left');
+    document.body.classList.toggle('side-right', side === 'right');
+    // the arrow points to where the panel goes when collapsed
+    document.getElementById('chev').textContent = (side === 'left') !== collapsed ? '‹' : '›';
+  }
+  function setCollapsed(on) {
+    collapsed = on;
+    document.body.classList.toggle('collapsed', on);
+    setSide(side);
+    if (!on) { lastH = 0; lastHtml = ''; render(); document.getElementById('tab').classList.remove('unseen'); }
+  }
+
+  const ACT = {
+    sec(k) { ui.open[k] = !ui.open[k]; },
+    tgt(id) { ui.tgt = ui.tgt === id ? null : id; },
+    inv(id) { ui.inv = ui.inv === id ? null : id; ui.up = null; },
+    up(id) { ui.up = ui.up === id ? null : id; },
+    hit(id) { ui.hit = ui.hit === id ? null : id; },
+    hitgo(id) { qEl.value = ITEMS[id] ? ITEMS[id].name : itemName(id); ui.hit = id; },
+    star(id) { let t = store.get('targets', []); if (t.includes(id)) t = t.filter((x) => x !== id); else if (t.length < 6) t = t.concat(id); store.set('targets', t); send({ cmd: 'sync' }); },
+    zoom(d) { ui.zoom = Math.max(0.7, Math.min(1.8, Math.round((ui.zoom + 0.1 * +d) * 10) / 10)); lastH = 0; send({ cmd: 'overlayZoom', z: ui.zoom }); setTimeout(() => { lastH = 0; lastHtml = ''; render(); }, 150); },
+    autosize() { lastH = 0; send({ cmd: 'overlayAutoSize' }); },
+    otab(t) { setTab(t); }
+  };
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-act]'); if (!el || !ACT[el.dataset.act]) return;
+    ACT[el.dataset.act](el.dataset.arg); saveUi(); lastHtml = ''; lastHdr = ''; render();
+  });
+  qEl.addEventListener('input', () => { ui.hit = null; lastHtml = ''; render(); });
+  qEl.addEventListener('keydown', (e) => { if (e.key === 'Escape') { qEl.value = ''; lastHtml = ''; render(); } });
+  document.getElementById('qx').addEventListener('click', () => { qEl.value = ''; lastHtml = ''; render(); qEl.focus(); });
+  document.getElementById('tab').addEventListener('click', () => { const on = !collapsed; send({ cmd: 'overlayCollapse', on }); setCollapsed(on); });
+  document.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+    if (e.target.id === 'grip') { e.preventDefault(); send({ cmd: 'resizeOverlay' }); return; }
+    if (e.target.closest('.hdr') && !e.target.closest('button')) { e.preventDefault(); send({ cmd: 'dragOverlay' }); }
+  });
+  if (host) host.addEventListener('message', (e) => {
+    const m = e.data || {};
+    if (m.type === 'gsi') { gsi = m.data; gsiAt = Date.now(); render(); }
+    else if (m.type === 'clickThrough') { clickThrough = !!m.on; lastHdr = ''; render(); }
+    else if (m.type === 'icons') { if (m.v) { window.MC_ICON_V = m.v; store.set('iconV', m.v); } lastHtml = ''; lastHdr = ''; render(); }
+    else if (m.type === 'remeasure') { lastH = 0; lastHtml = ''; render(); }
+    else if (m.type === 'side') setSide(m.side);
+    else if (m.type === 'collapsed') setCollapsed(!!m.on);
+    else if (m.type === 'sync') { applyTheme(store.get('theme', 'midway')); lastHtml = ''; lastHdr = ''; render(); }
+  });
+  window.addEventListener('storage', (e) => { if (e.key === 'mih.theme') applyTheme(store.get('theme', 'midway')); render(); });
+  // ---------------- Coach tab ----------------
+  function setTab(t) {
+    ui.tab = t === 'item' ? 'item' : 'coach'; saveUi();
+    document.body.classList.toggle('tab-coach', ui.tab === 'coach');
+    document.body.classList.toggle('tab-item', ui.tab === 'item');
+    lastH = 0; lastHtml = ''; lastHdr = ''; render();
+    if (ui.tab === 'item') measure();
+  }
+  const { call, renderAnswer, onState, onAnswer, onTab } = window.MM;
+  const $c = (id) => document.getElementById(id);
+  let CS = {}, withShot = false, busyTick = null;
+  function coachStat() {
+    const bits = [];
+    if (CS.busy) bits.push(`<span class="busy">Menganalisis… ${CS.busy_secs || 0} dtk</span>${(CS.busy_secs || 0) >= 45 ? ' · lama? tekan Stop' : ''}`);
+    else if (CS.last_secs != null) bits.push(`jawaban ${CS.last_secs} dtk`);
+    if (CS.model_label) bits.push(esc(CS.model_label));
+    $c('cstat').innerHTML = bits.join(' · ');
+    $c('cstat').title = CS.last_detail || '';
+  }
+  function coachState(s) {
+    const wasBusy = CS.busy;
+    CS = s;
+    $c('cRun').textContent = s.busy ? '■ Stop' : '▶ Analisis';
+    $c('cRun').classList.toggle('stop', !!s.busy);
+    $c('csend').textContent = s.busy ? 'Batal' : 'Kirim';
+    $c('csend').classList.toggle('stop', !!s.busy);
+    if (s.provider === 'gemini') {
+      const g = String(s.gemini_model || '');
+      $c('cModel').textContent = 'G' + (g.endsWith('-medium') ? 'M' : g.endsWith('-high') ? 'H' : g.endsWith('-xhigh') ? 'X' : 'L');
+    } else $c('cModel').textContent = { hemat: 'H', seimbang: 'S', teliti: 'O' }[s.model] || 'S';
+    $c('cModel').title = (s.model_label || '') + ' · klik untuk ganti model';
+    const tab = document.getElementById('tab');
+    tab.classList.toggle('busy', !!s.busy && collapsed);
+    if (wasBusy && !s.busy && collapsed) tab.classList.add('unseen');
+    if (!s.busy && s.answer != null) showAnswer(s.answer, s.error);
+    coachStat();
+    clearInterval(busyTick);
+    if (s.busy) { const t0 = Date.now() - (s.busy_secs || 0) * 1000; busyTick = setInterval(() => { CS.busy_secs = Math.round((Date.now() - t0) / 1000); coachStat(); }, 1000); }
+  }
+  function showAnswer(text, err) {
+    const box = $c('cans');
+    const stick = box.scrollTop + box.clientHeight >= box.scrollHeight - 30;
+    box.innerHTML = err ? `<div class="err">⚠ ${esc(text)}</div>` : renderAnswer(text);
+    if (CS.busy && stick) box.scrollTop = box.scrollHeight;
+  }
+  onState(coachState);
+  onAnswer((text, err) => showAnswer(text, err));
+  onTab(() => { if (ui.tab !== 'coach') setTab('coach'); });
+  $c('cRun').onclick = () => call(CS.busy ? 'cancel' : 'analyze');
+  $c('cModel').onclick = () => call('cycle_model');
+  $c('cHide').onclick = () => send({ cmd: 'toggleOverlay' });
+  $c('cshot').onclick = () => { withShot = !withShot; $c('cshot').classList.toggle('on', withShot); };
+  const ask = () => {
+    if (CS.busy) { call('cancel'); return; }
+    const q = $c('cq').value.trim(); if (!q) return;
+    $c('cq').value = '';
+    call('ask', q, withShot);
+    withShot = false; $c('cshot').classList.remove('on');
+  };
+  $c('csend').onclick = ask;
+  $c('cq').addEventListener('keydown', (e) => { if (e.key === 'Enter') ask(); else if (e.key === 'Escape') call('focus_game'); });
+  setTab(ui.tab);
+  call('get_state').then((s) => s && coachState(s));
+
+  setInterval(render, 2000);
+  if (ui.zoom !== 1) send({ cmd: 'overlayZoom', z: ui.zoom });
+  setSide('left');
+  render();
+})();
+</script>
+</body>
+</html>
