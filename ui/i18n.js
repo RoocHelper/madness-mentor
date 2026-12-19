@@ -52,7 +52,7 @@
     // ---- recipes / search / upgrade / souvenirs
     'Semua item toko Midway dan antique untuk hero ini, lengkap sampai komponen dasar dan biaya resep.': 'All Midway shop items and antiques for this hero, down to the basic components and recipe cost.',
     'Semua item di Midway of Madness: item toko, antique, dan semua komponennya. Halaman Resep tidak berubah.': 'Every item in Midway of Madness: shop items, antiques and all their components. The Recipes page is unchanged.',
-    'Semua': 'All', 'Toko': 'Shop', 'toko': 'shop', 'Antique': 'Antique', 'antique': 'antique', 'Komponen': 'Components', 'komponen': 'component', 'item toko': 'shop item',
+    'dari GSI': 'from GSI', 'ditambah manual': 'added manually', 'manual': 'manual', 'Semua': 'All', 'Toko': 'Shop', 'Item toko': 'Shop items', 'Cari item…': 'Search items…', 'toko': 'shop', 'Antique': 'Antique', 'antique': 'antique', 'Komponen': 'Components', 'komponen': 'component', 'item toko': 'shop item',
     '= hanya untuk sebagian hero': '= only for some heroes', 'dimiliki': 'owned', 'Tidak ada item.': 'No items.', 'Total gold': 'Total gold', 'Sisa:': 'Left:', 'sisa': 'left',
     'gold cukup ✓': 'enough gold ✓', '✓ cukup': '✓ enough',
     'POHON RESEP · centang yang sudah kamu punya': 'RECIPE TREE · tick what you already have',
@@ -107,6 +107,10 @@
 
   const RULES = [
     [/^([\d.,]+) gold · item toko( ·)?$/, '$1 gold · shop item$2'],
+    [/^([\d.,]+) gold · toko( ·)?$/, '$1 gold · shop$2'],
+    [/^(\d+) dtk$/, '$1 s'],
+    [/^(\d+) kemungkinan upgrade$/, '$1 possible upgrade(s)'],
+    [/^lewat (.+)$/, 'via $1'],
     [/^([\d.,]+) gold · antique( ·)?$/, '$1 gold · antique$2'],
     [/^([\d.,]+) gold · komponen( ·)?$/, '$1 gold · component$2'],
     [/^Sudah punya (.+)$/, 'Already have $1'],
@@ -189,8 +193,10 @@
     set: setLang,
     tr,
     /** Two flag buttons; the active language is highlighted. */
-    toggleHtml: () => `<span class="langtog" role="group" aria-label="Language">` +
-      ['id', 'en'].map((l) => `<button type="button" data-lang="${l}" class="${l === lang ? 'on' : ''}" title="${l === 'id' ? 'Bahasa Indonesia' : 'English'}">${FLAG[l]}</button>`).join('') + `</span>`,
+    toggleHtml: (single) => single
+      ? `<span class="langtog"><button type="button" data-lang="${lang === 'en' ? 'id' : 'en'}" class="on" title="${lang === 'en' ? 'Bahasa Indonesia' : 'English'}">${FLAG[lang]}</button></span>`
+      : `<span class="langtog" role="group" aria-label="Language">` +
+        ['id', 'en'].map((l) => `<button type="button" data-lang="${l}" class="${l === lang ? 'on' : ''}" title="${l === 'id' ? 'Bahasa Indonesia' : 'English'}">${FLAG[l]}</button>`).join('') + `</span>`,
     /** Coach state carries the language saved in config.json: follow it if another window changed it. */
     sync: (code) => { if ((code === 'en' || code === 'id') && code !== lang) { try { localStorage.setItem(KEY, code); } catch (e) { } location.reload(); } },
   };

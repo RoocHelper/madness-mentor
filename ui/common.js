@@ -3,7 +3,7 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ini = (n) => String(n || '?').replace(/[^A-Za-z0-9 ]/g, ' ').split(' ').filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || '?';
   const svg = (d, color, size) => `<svg width="${size || 18}" height="${size || 18}" viewBox="0 0 24 24" fill="none" stroke="${color || '#E3A949'}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"></path></svg>`;
-  const fmt = (n) => Number(n || 0).toLocaleString('id-ID');
+  const fmt = (n) => Number(n || 0).toLocaleString((window.MMLang && MMLang.get() === 'en' ? 'en-US' : 'id-ID'));
   const store = {
     get(k, d) { try { const v = localStorage.getItem('mih.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('mih.' + k, JSON.stringify(v)); } catch (e) { /* ignore */ } }

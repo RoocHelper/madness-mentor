@@ -68,7 +68,7 @@
         ${depth ? `<input type="checkbox" data-in="have" data-id="${esc(node.id)}" ${got ? 'checked' : ''} aria-label="Sudah punya ${esc(node.name)}">` : ''}
         ${ph(depth ? 'itemsm' : 'item', node.name, 'items/' + node.id)}
         <span class="nm" style="${depth ? '' : 'font-weight:600'}">${esc(node.name)}</span>
-        <span class="c">${leaf ? fmt(node.total || node.cost) + ' g' : (node.scroll ? 'resep ' + fmt(node.scroll) + ' · total ' + fmt(node.total) : 'total ' + fmt(node.total))}</span>
+        <span class="c">${leaf ? fmt(node.total || node.cost) + ' g' : (node.scroll ? T('resep ', 'recipe ') + fmt(node.scroll) + ' · total ' + fmt(node.total) : 'total ' + fmt(node.total))}</span>
       </div>${leaf || (got && depth) ? '' : node.children.map((c) => treeHtml(c, depth + 1, have)).join('')}
       ${node.alt && node.alt.length && depth === 0 ? `<div class="k" style="margin-left:26px">Resep alternatif: ${node.alt.map((o) => esc(o.join(' + '))).join(' · ')}</div>` : ''}`;
   }
@@ -242,7 +242,7 @@
         <div class="stat"><span>Folder Dota 2</span><span class="muted" style="text-align:right;max-width:60%;word-break:break-all">${esc(hi.dotaPath || 'tidak ditemukan')}</span></div>
         <div class="stat"><span>File konfigurasi GSI</span><span>${hi.gsiInstalled ? '<span class="tag free">terpasang</span>' : '<span class="tag">belum</span>'}</span></div>
         <div class="stat"><span>Listener lokal</span><span>${hi.listening ? '<span class="tag free">127.0.0.1:' + hi.port + '</span>' : '<span class="tag">mati</span>'}</span></div>
-        <div class="stat"><span>Data terakhir</span><span>${S.gsiAt ? new Date(S.gsiAt).toLocaleTimeString('id-ID') : '—'} ${live() ? '<span class="tag free">live</span>' : ''}</span></div>
+        <div class="stat"><span>Data terakhir</span><span>${S.gsiAt ? new Date(S.gsiAt).toLocaleTimeString((window.MMLang && MMLang.get() === 'en' ? 'en-US' : 'id-ID')) : '—'} ${live() ? '<span class="tag free">live</span>' : ''}</span></div>
         <div class="row" style="gap:8px">
           <button class="btn pri" data-act="gsi-install" ${host ? '' : 'disabled'}>${hi.gsiInstalled ? 'Pasang ulang GSI' : 'Pasang GSI'}</button>
           <button class="btn" data-act="gsi-pick" ${host ? '' : 'disabled'}>Pilih folder Dota 2…</button>

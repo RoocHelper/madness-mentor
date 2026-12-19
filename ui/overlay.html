@@ -116,7 +116,7 @@ html[lang=en] #cans:empty::before{content:"Press F8 while the shop or a souvenir
     let got = false;
     if (depth > 0 && avail[node.id] > 0) { avail[node.id]--; got = true; }
     const leaf = !node.children || !node.children.length;
-    const line = `<div class="tl" style="padding-left:${depth * 14}px">${got ? '<span class="ok">✓</span>' : '<span class="dim">·</span>'}${ph('itemsm' + (got || depth === 0 ? '' : ' off'), node.name, 'items/' + node.id)}<span class="nm" style="${depth ? '' : 'font-weight:600'}">${esc(node.name)}</span><span class="k">${leaf ? fmt(node.total || node.cost) : (node.scroll ? '+ resep ' + fmt(node.scroll) : '')}</span></div>`;
+    const line = `<div class="tl" style="padding-left:${depth * 14}px">${got ? '<span class="ok">✓</span>' : '<span class="dim">·</span>'}${ph('itemsm' + (got || depth === 0 ? '' : ' off'), node.name, 'items/' + node.id)}<span class="nm" style="${depth ? '' : 'font-weight:600'}">${esc(node.name)}</span><span class="k">${leaf ? fmt(node.total || node.cost) : (node.scroll ? T('+ resep ', '+ recipe ') + fmt(node.scroll) : '')}</span></div>`;
     return line + (leaf || got ? '' : node.children.map((c) => treeLines(c, depth + 1, avail)).join(''));
   }
   const treeBox = (tree, have, gold) => {
@@ -142,7 +142,7 @@ html[lang=en] #cans:empty::before{content:"Press F8 while the shop or a souvenir
     const hdr = `<div class="hdr">
       <div style="display:flex;gap:8px;align-items:center;min-width:0">${ph('thumb', hero, 'heroes/' + hero).replace('class="ph thumb"', 'class="ph thumb" style="width:48px;height:27px"')}<div class="ttl">${esc(HERO[hero] ? HERO[hero].name : hero)}</div></div>
       <div style="display:flex;gap:8px;align-items:center"><span class="gold" style="font-size:17px;font-weight:700">${gold == null ? '—' : fmt(gold)}</span><span class="dot ${st.live ? 'ok' : ''}" title="${st.live ? 'GSI live' : 'GSI belum ada data'}"></span>
-        <span class="tools"><button data-act="zoom" data-arg="-1" title="Perkecil tulisan">A−</button><button data-act="zoom" data-arg="1" title="Perbesar tulisan">A+</button><button data-act="autosize" title="Tinggi otomatis">⟲</button>${window.MMLang ? MMLang.toggleHtml() : ''}</span></div>
+        <span class="tools"><button data-act="zoom" data-arg="-1" title="Perkecil tulisan">A−</button><button data-act="zoom" data-arg="1" title="Perbesar tulisan">A+</button><button data-act="autosize" title="Tinggi otomatis">⟲</button>${window.MMLang ? MMLang.toggleHtml(true) : ''}</span></div>
     </div><div class="otabs"><button data-act="otab" data-arg="coach" class="${ui.tab === 'coach' ? 'on' : ''}">COACH</button><button data-act="otab" data-arg="item" class="${ui.tab === 'item' ? 'on' : ''}">ITEM</button></div>${clickThrough ? '<div class="k" style="padding:4px 2px 0">Klik tembus ON — Ctrl+Alt+O untuk mematikan.</div>' : ''}`;
     if (hdr !== lastHdr) { lastHdr = hdr; document.getElementById('hdr').innerHTML = hdr; }
 

@@ -1,7 +1,7 @@
 // Madness Mentor — "Coach AI" page of the main window.
 (function () {
   const { call, esc, renderAnswer, onState, onAnswer } = window.MM;
-  const fmt = (n) => Number(n || 0).toLocaleString('id-ID');
+  const fmt = (n) => Number(n || 0).toLocaleString((window.MMLang && MMLang.get() === 'en' ? 'en-US' : 'id-ID'));
   let S = {}, logLen = -1, mounted = false;
   const $ = (id) => document.getElementById(id);
 
