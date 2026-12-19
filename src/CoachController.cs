@@ -63,7 +63,23 @@ namespace MadnessItemHelper
             CoachPaths.Ensure();
             Cfg = new CoachConfig();
             Cfg.ApplyPreset(Cfg.Str("mode_model", "seimbang"), false);
-            if (string.IsNullOrEmpty(Cfg.Str("gsi_token"))) Cfg.Set("gsi_token", Guid.NewGuid().ToString("N"));
+            if (string.IsNullOrEmpty(Cfg.Str("gsi_token")))
+            {
+                // a fresh (portable) copy: reuse the token of a GSI file that is already installed, so other copies keep working
+                string token = null;
+                try
+                {
+                    var dota = AppSettings.Load().DotaPath;
+                    if (!DotaLocator.IsDota(dota)) dota = DotaLocator.Find();
+                    if (DotaLocator.IsDota(dota) && File.Exists(GsiInstaller.CfgPath(dota)))
+                    {
+                        var m = System.Text.RegularExpressions.Regex.Match(File.ReadAllText(GsiInstaller.CfgPath(dota)), "\"token\"\\s+\"([^\"]+)\"");
+                        if (m.Success) token = m.Groups[1].Value;
+                    }
+                }
+                catch { }
+                Cfg.Set("gsi_token", token ?? Guid.NewGuid().ToString("N"));
+            }
             Data = MidwayData.LoadEmbedded();
             Engine = new CoachEngine(Cfg, Data);
             try
